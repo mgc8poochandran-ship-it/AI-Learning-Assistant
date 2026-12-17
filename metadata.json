@@ -1,0 +1,6 @@
+{
+  "name": "Folio — AI Learning Assistant",
+  "description": "Generate interactive quizzes, summarize study notes into structured outlines, Cornell notes, and flashcards, and ask subject-related questions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
