@@ -18,6 +18,7 @@ import type {
   QuizFormat,
   ShortAnswerGrade,
 } from '../types';
+import { readApiJson } from '../utils/api';
 import { quizToMarkdown } from '../utils/formatters';
 
 interface QuizGeneratorProps {
@@ -100,12 +101,8 @@ export function QuizGenerator({
         }),
       });
 
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Unable to generate quiz.');
-      }
-
-      onQuizChange(data as GeneratedQuiz);
+      const data = await readApiJson<GeneratedQuiz>(response);
+      onQuizChange(data);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         setError('Request timed out. Please try again.');
@@ -148,10 +145,7 @@ export function QuizGenerator({
           userAnswer: draft,
         }),
       });
-      const grade = (await response.json()) as ShortAnswerGrade & { error?: string };
-      if (!response.ok) {
-        throw new Error(grade.error || 'Could not grade response.');
-      }
+      const grade = await readApiJson<ShortAnswerGrade>(response);
       setAnswers((prev) => ({
         ...prev,
         [questionId]: {

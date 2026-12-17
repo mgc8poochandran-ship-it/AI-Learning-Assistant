@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { NOTES_SAMPLES, SUBJECT_OPTIONS } from '../data/samples';
 import type { StudySummary, SummaryDepth, SummaryViewMode } from '../types';
+import { readApiJson } from '../utils/api';
 import { summaryToMarkdown } from '../utils/formatters';
 
 interface NoteSummarizerProps {
@@ -79,11 +80,8 @@ export function NoteSummarizer({
           depth,
         }),
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Unable to summarize study notes.');
-      }
-      onSummaryChange(data as StudySummary);
+      const data = await readApiJson<StudySummary>(response);
+      onSummaryChange(data);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         setError('Request timed out. Please try again.');

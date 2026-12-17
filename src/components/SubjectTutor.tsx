@@ -73,8 +73,20 @@ export function SubjectTutor({
       });
 
       if (!response.ok || !response.body) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || 'Failed to connect to subject tutor.');
+        const rawErr = await response.text().catch(() => '');
+        let errMessage = '';
+        try {
+          const parsed = JSON.parse(rawErr) as { error?: string };
+          errMessage = parsed.error || '';
+        } catch {
+          errMessage = '';
+        }
+        throw new Error(
+          errMessage ||
+            (response.status === 404
+              ? 'API endpoint not found (HTTP 404). Verify backend routes are deployed.'
+              : 'Failed to connect to subject tutor.')
+        );
       }
 
       const reader = response.body.getReader();
